@@ -72,11 +72,12 @@ export async function updateBook(formData: FormData) {
   const supabase = await authed();
   const id = String(formData.get("id") ?? "");
 
-  const { error } = await supabase
+  const {data, error } = await supabase
     .from("books")
     .update(fieldsFrom(formData))
-    .eq("id", id);
-  if (error) return { error: error.message };
+    .eq("id", id).select("id");
+if (error) return { error: error.message };
+if (!data?.length) return { error: "Could not save: this book isn't yours." };
 
   refresh();
   return {};

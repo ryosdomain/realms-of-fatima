@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import ChaptersData from "@/components/ChaptersData";
+import { redirect } from "next/navigation";
 
 export default function BookChaptersPage({ params }: { params: Promise<{ id: string }> }) {
   return (
@@ -20,11 +21,15 @@ async function Loader({ params }: { params: Promise<{ id: string }> }) {
   await connection();
   const { id } = await params;
   const supabase = await createClient();
-
+  const {
+  data: { user },
+} = await supabase.auth.getUser();
+if (!user) redirect("/login");
   const { data: book } = await supabase
     .from("books")
     .select("id, title, genre")
     .eq("id", id)
+    .eq("owner_id", user.id)
     .maybeSingle();
   if (!book) notFound();
 

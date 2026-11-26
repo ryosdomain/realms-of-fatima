@@ -161,7 +161,7 @@ export default function ReaderDrawer({
         <div
           role="status"
           aria-live="polite"
-          className="absolute inset-0 z-20 bg-[#17352d]/70 backdrop-blur-sm"
+          className="absolute inset-0 z-20 bg-brand/70 backdrop-blur-sm"
         >
           <div className="sticky top-[35vh] flex flex-col items-center gap-3 pt-10 text-[#f7f2e8]">
             <Loader2
@@ -206,14 +206,14 @@ export default function ReaderDrawer({
         {/* backdrop: blurred and fading out toward the reader, tinted by the book's color */}
         <div className={`absolute inset-0 backdrop-blur-2xl ${sides.mask}`} />
         <div className={`absolute inset-0 ${sides.grad}`} />
-        {book && (
+        {/* {book && (
           <div
             className="absolute inset-0 transition-[background] duration-700"
             style={{
               backgroundImage: `radial-gradient(120% 55% at ${sides.tintAt}, ${book.cover_from}cc, transparent 65%)`,
             }}
           />
-        )}
+        )} */}
 
         <div className="relative z-10 flex h-full flex-col px-5 pb-4 pt-5">
           {/* top controls */}

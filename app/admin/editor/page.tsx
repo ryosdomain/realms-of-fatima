@@ -30,12 +30,15 @@ async function Loader({ searchParams }: { searchParams: Promise<{ chapter?: stri
     .eq("id", id)
     .maybeSingle();
   if (!chapter) notFound();
-
+  const {
+  data: { user },
+} = await supabase.auth.getUser();
   const [{ data: book }, { data: chapters }] = await Promise.all([
-    supabase.from("books").select("id, title").eq("id", chapter.book_id).single(),
+    supabase.from("books").select("id, title, owner_id").eq("id", chapter.book_id).single(),
     supabase.from("chapters").select("id, title, position, status").eq("book_id", chapter.book_id).order("position"),
+    
   ]);
-  if (!book) notFound();
+  if (!book || book.owner_id !== user?.id) notFound();
 
   // key = chapter id: switching chapters gives a fresh editor
   return <ChapterEditor key={chapter.id} book={book} chapter={chapter} chapters={chapters ?? []} />;

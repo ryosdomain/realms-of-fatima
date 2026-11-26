@@ -5,12 +5,17 @@ import ChaptersTable, { type ChapterRow } from "./ChaptersTable";
 export default async function ChaptersData({ bookId }: { bookId?: string }) {
   await connection();
   const supabase = await createClient();
-
-  const { data: books } = await supabase.from("books").select("id, title").order("title");
+  const {
+  data: { user },
+} = await supabase.auth.getUser();
+if (!user) return null;
+  const { data: books } = await supabase.from("books").select("id, title").eq("owner_id", user.id).order("title");
+  
+  const ids = (books ?? []).map((b) => b.id).filter((id) => !bookId || id === bookId);
 
   let query = supabase
     .from("chapters")
-    .select("id, book_id, title, position, status, content, updated_at");
+    .select("id, book_id, title, position, status, content, updated_at").in("book_id", ids);
   if (bookId) query = query.eq("book_id", bookId);
   const { data } = await query;
 

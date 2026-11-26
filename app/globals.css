@@ -1,10 +1,47 @@
 @import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap");
 @import "tailwindcss";
 
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: light;
+  --brand-base: #183a31; /* her green, replaced by the saved value */
+  --accent-base: #a45134; /* her orange, replaced by the saved value */
+  --brand-ink: #ffffff;
+  --page: #ffffffde;
+  --card: #ffffff;
+  --ink: #21332e;
+  --muted: #66736d;
+  --line: #d6cfbf;
+  --brand: var(--brand-base);
+  --accent: var(--accent-base);
 }
+/* 
+[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #0e1a16;
+  --card: #15251f;
+  --ink: #ece6d8;
+  --muted: #98a59e;
+  --line: #2b3d35;
+  
+  --brand: color-mix(in srgb, var(--brand-base) 72%, white);
+  --accent: color-mix(in srgb, var(--accent-base) 70%, white);
+} */
+
+/* temporary ===================================================== */
+[data-theme="dark"] {
+  color-scheme: dark;
+  --brand-ink: #ffffff;
+  --page: #ffffffde;
+  --card: #ffffff;
+  --ink: #21332e;
+  --muted: #66736d;
+  --line: #d6cfbf;
+  --brand: var(--brand-base);
+  --accent: var(--accent-base);
+}
+/* =============================================================== */
 
 @theme inline {
   --font-sans: "DM Sans", sans-serif;
@@ -13,6 +50,14 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --color-page: var(--page);
+  --color-card: var(--card);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-brand: var(--brand);
+  --color-brand-ink: var(--brand-ink);
+  --color-accent: var(--accent);
 }
 
 /* @media (prefers-color-scheme: dark) {
@@ -23,13 +68,20 @@
 } */
 
 body {
-  background: var(--background);
-  color: var(--foreground);
+  min-width: 320px;
+  background: var(--page);
+  color: var(--ink);
   font-family: Arial, Helvetica, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  transition:
+    background-color 250ms ease,
+    color 250ms ease;
 }
- 
-.editor-copy p { margin: 0 0 1em; }
- 
+
+.editor-copy p {
+  margin: 0 0 1em;
+}
+
 .editor-copy h1 {
   font-size: 1.7em;
   font-weight: 500;
@@ -37,7 +89,7 @@ body {
   letter-spacing: -0.03em;
   margin: 0 0 0.6em;
 }
- 
+
 .editor-copy h2 {
   font-size: 1.3em;
   font-weight: 500;
@@ -45,22 +97,26 @@ body {
   letter-spacing: -0.02em;
   margin: 1.4em 0 0.4em;
 }
- 
-.editor-copy strong { font-weight: 700; }
-.editor-copy span[style*="font-weight"] strong { font-weight: inherit; }
-.editor-copy em { font-style: italic; }
- 
+
+.editor-copy strong {
+  font-weight: 700;
+}
+.editor-copy span[style*="font-weight"] strong {
+  font-weight: inherit;
+}
+.editor-copy em {
+  font-style: italic;
+}
+
 .editor-copy blockquote {
   margin: 1.2em 0;
   padding-left: 1em;
-  border-left: 3px solid #a45134; /* your terracotta accent */
+  border-left: 3px solid var(--accent-base); /* your terracotta accent */
   font-style: italic;
 }
- 
+
 /* selection color that matches the theme */
 /* .editor-copy ::selection { background: #18382f22; } */
- 
-
 
 @layer base {
   html {
@@ -70,7 +126,7 @@ body {
   body {
     min-width: 320px;
     background: #f7f3ea;
-    color: #21332e;
+    color: var(--brand-base);
     font-family: "DM Sans", sans-serif;
     -webkit-font-smoothing: antialiased;
   }
@@ -81,7 +137,7 @@ body {
   }
 
   ::selection {
-    background: #a45134;
+    background: #8a2a78;
     color: white;
   }
 }
@@ -93,7 +149,7 @@ body {
 
 .book-cover {
   box-shadow:
-    -12px 18px 40px rgba(26, 36, 29, 0.19),
+    -12px 18px 40px var(--brand-base),
     inset 12px 0 20px rgba(255, 255, 255, 0.035),
     inset -2px 0 3px rgba(0, 0, 0, 0.18);
 }
@@ -121,7 +177,11 @@ body {
   position: absolute;
   z-index: 2;
   inset: 0;
-  background: linear-gradient(145deg, rgba(31, 83, 68, 0.68), rgba(18, 56, 46, 0.76));
+  background: linear-gradient(
+    145deg,
+   var(--brand-base),
+   var(--brand-base)
+  );
   opacity: 0;
   -webkit-backdrop-filter: blur(13px) saturate(115%);
   backdrop-filter: blur(13px) saturate(115%);
@@ -132,7 +192,7 @@ body {
 .book-reveal-half {
   z-index: 1;
   height: calc(50% + 4px);
-  background: rgba(24, 58, 49, 0.72);
+  background: var(--brand-base);
   transition: transform var(--reveal-speed) cubic-bezier(0.22, 1, 0.36, 1);
   will-change: transform;
 }
@@ -185,7 +245,7 @@ body {
 
   .book-reveal-bottom {
     height: 58%;
-    background: linear-gradient(to top, rgba(24, 58, 49, 0.8), transparent);
+    background: linear-gradient(to top, var(--brand-base), transparent);
     transform: translateY(0);
   }
 
@@ -228,7 +288,7 @@ body {
 .reader-prose .opening-paragraph::first-letter {
   float: left;
   margin: 0.08em 0.11em 0 0;
-  color: #a45134;
+  color: var(--accent-base);
   font-family: "Playfair Display", serif;
   font-size: 4.2em;
   font-weight: 600;
@@ -285,6 +345,6 @@ body {
 .reader-prose blockquote {
   margin: 1.6em 0;
   padding-left: 1em;
-  border-left: 3px solid #a45134;
+  border-left: 3px solid var(--accent-base);
   font-style: italic;
 }

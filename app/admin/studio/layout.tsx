@@ -5,7 +5,7 @@ import AdminHeader from "@/components/AdminHeader";
 
 export default function StudioLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex min-h-screen bg-[#f4f1ea] text-[#263832]">
+    <div className="flex min-h-screen bg-page text-[#263832]">
       <SideBar />
       <div className="min-w-0 flex-1">
        <AdminHeader />

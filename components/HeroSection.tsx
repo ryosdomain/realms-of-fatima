@@ -52,7 +52,7 @@ const HeroSection = ({
     <div>
       <section
         id="reader"
-        className="relative bg-[#17352d] px-3 pb-10 pt-4 text-[#f7f2e8] sm:px-6 md:px-10 md:pb-16 md:pt-7"
+        className="relative bg-brand px-3 pb-10 pt-4 text-[#f7f2e8] sm:px-6 md:px-10 md:pb-16 md:pt-7"
       >
         <div className="paper-grain pointer-events-none absolute inset-0 opacity-[0.08]" />
         <div className="relative mx-auto max-w-295">
@@ -138,7 +138,7 @@ const HeroSection = ({
                 <p className="text-[10px] font-bold uppercase tracking-[0.28em] text-[#a45134]">
                   {page.chapter}
                 </p>
-                <h1 className="mt-5 font-serif text-[clamp(2.8rem,7vw,5.25rem)] leading-[0.98] tracking-[-0.045em] text-[#173a31]">
+                <h1 className="mt-5 font-serif text-[clamp(2.8rem,7vw,5.25rem)] leading-[0.98] tracking-[-0.045em] text-brand">
                   {page.title}
                 </h1>
                 <p className="mx-auto mt-5 max-w-[430px] font-serif text-[14px] italic leading-6 text-[#7b7b73] sm:text-[15px]">

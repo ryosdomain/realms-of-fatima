@@ -95,7 +95,7 @@ const MordernBookCard = ({ book, href }: { book: CardBook; href: string }) => {
                 <span className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.13em]">
                   <BookOpen size={14} /> {book.chapters} {book.chapters === 1 ? "chapter" : "chapters"}
                 </span>
-                <span className="grid size-9 place-items-center rounded-full border border-white/30 transition duration-500 group-hover:rotate-[-8deg] group-hover:bg-white group-hover:text-[#18382f]">
+                <span className="grid size-9 place-items-center rounded-full border border-white/30 transition duration-500 group-hover:rotate-[-8deg] group-hover:bg-white group-hover:text-brand">
                   <ArrowRight size={15} />
                 </span>
               </span>
@@ -103,17 +103,18 @@ const MordernBookCard = ({ book, href }: { book: CardBook; href: string }) => {
           </span>
         </span>
       </div>
+      
       <div className="mt-5 flex items-start justify-between gap-4">
         <span>
-          <span className="block text-[9px] font-bold uppercase tracking-[0.18em] text-[#a45134]">
+          <span className="block text-[9px] font-bold uppercase tracking-[0.18em] text-accent">
             {book.genre}
           </span>
-          <span className="mt-1.5 block font-serif text-[22px] leading-tight text-[#183a31]">{book.title}</span>
+          <span className="mt-1.5 block font-serif text-[22px] leading-tight text-brand">{book.title}</span>
           <span className="mt-2 block text-[11px] text-[#78817b]">
             {book.chapters} {book.chapters === 1 ? "chapter" : "chapters"} · {book.readTime}
           </span>
         </span>
-        <span className="mt-1 grid size-9 shrink-0 place-items-center rounded-full border border-[#18382f]/15 text-[#18382f] transition duration-300 group-hover:border-[#a45134] group-hover:text-[#a45134]">
+        <span className="mt-1 grid size-9 shrink-0 place-items-center rounded-full border border-[#18382f]/15 text-brand transition duration-300 group-hover:border-accent group-hover:text-accent">
           <ChevronRight size={15} />
         </span>
       </div>

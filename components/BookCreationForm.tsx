@@ -59,7 +59,7 @@ function CoverPreview({
 }) {
   return (
     <div
-      className="relative aspect-[3/4] w-32 shrink-0 overflow-hidden rounded-[3px_8px_8px_3px] shadow-md"
+      className="relative aspect-3/4 w-32 shrink-0 overflow-hidden rounded-[3px_8px_8px_3px] shadow-md"
       style={{
         backgroundImage: `linear-gradient(to bottom right, ${from}, ${to})`,
       }}
@@ -68,7 +68,7 @@ function CoverPreview({
         <div className="absolute -right-6 -top-6 size-24 rounded-full bg-white/20" />
       )}
       {shape === "ring" && (
-        <div className="absolute -right-8 -top-8 size-28 rounded-full border-[10px] border-white/25" />
+        <div className="absolute -right-8 -top-8 size-28 rounded-full border-10 border-white/25" />
       )}
       {shape === "diamond" && (
         <div className="absolute -right-5 top-3 size-20 rotate-45 bg-white/20" />
@@ -123,7 +123,7 @@ function SubmitButtons({ editing }: { editing: boolean }) {
             name="intent"
             value="publish"
             disabled={pending}
-            className="h-12 flex-1 rounded-xl bg-[#183a31] text-sm font-semibold text-white disabled:opacity-50"
+            className="h-12 flex-1 rounded-xl bg-brand text-sm font-semibold text-white disabled:opacity-50"
           >
             Create & publish
           </button>
@@ -152,7 +152,7 @@ const BookCreationForm = ({
   );
   const [from, setFrom] = useState(book?.cover_from ?? palettes[0][0]);
   const [to, setTo] = useState(book?.cover_to ?? palettes[0][1]);
-  const [shape, setShape] = useState(book?.cover_shape ?? "circle");
+  const [shape, setShape] = useState(book?.cover_shape ?? "none");
   const [error, setError] = useState("");
 
   const close = () => {
@@ -182,7 +182,7 @@ const BookCreationForm = ({
       {!editing && (
         <button
           onClick={() => setOpen(true)}
-          className="flex items-center justify-center gap-2 rounded-xl bg-[#183a31] px-5 py-3.5 text-sm font-semibold text-white transition hover:bg-[#214a3f]"
+          className="flex items-center justify-center gap-2 rounded-xl bg-brand px-5 py-3.5 text-sm font-semibold text-white transition hover:bg-brand/90"
         >
           <Plus size={17} /> Create new book
         </button>
@@ -199,7 +199,7 @@ const BookCreationForm = ({
           >
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#a45134]">
+                <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-accent">
                   {editing ? "Editing" : "New project"}
                 </p>
                 <h2 className="mt-2 font-serif text-3xl text-[#183a31]">
@@ -247,7 +247,7 @@ const BookCreationForm = ({
                     defaultValue={book?.description ?? ""}
                     rows={4}
                     placeholder="What is this story about?"
-                    className="w-full resize-none rounded-xl border border-[#18382f]/12 bg-white p-4 text-sm outline-none focus:border-[#a45134]"
+                    className="w-full resize-none rounded-xl border border-[#18382f]/12 bg-white p-4 text-sm outline-none focus:border-accent"
                   />
                 </label>
 
@@ -289,7 +289,7 @@ const BookCreationForm = ({
                         }`}
                       >
                         <span className="flex items-center gap-2 text-xs font-bold">
-                          <Icon size={14} className="text-[#a45134]" /> {label}
+                          <Icon size={14} className="text-accent" /> {label}
                         </span>
                         <span className="mt-1 block text-[10px] text-[#8a918d]">
                           {note}
@@ -382,8 +382,8 @@ const BookCreationForm = ({
                               aria-pressed={shape === value}
                               className={`rounded-lg px-2.5 py-1.5 text-[11px] font-semibold transition ${
                                 shape === value
-                                  ? "bg-[#183a31] text-white"
-                                  : "bg-white text-[#4f5f58] hover:bg-[#eae4d8]"
+                                  ? "bg-brand text-white"
+                                  : "bg-white text-brand hover:bg-[#eae4d8]"
                               }`}
                             >
                               {label}
@@ -397,7 +397,7 @@ const BookCreationForm = ({
               </div>
 
               {error && (
-                <p className="mt-5 rounded-xl border border-[#a45134]/30 bg-[#fff5f1] p-3 text-xs text-[#a45134]">
+                <p className="mt-5 rounded-xl border border-[#a45134]/30 bg-[#fff5f1] p-3 text-xs text-accent">
                   {error}
                 </p>
               )}

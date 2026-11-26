@@ -6,6 +6,8 @@ import {
   ArrowDown,
   ArrowUp,
   EyeOff,
+  ChevronLeft,
+  ChevronRight,
   FilePenLine,
   MoreHorizontal,
   Plus,
@@ -47,7 +49,11 @@ const selectCls =
   "h-10 rounded-xl border border-[#d6cfbf] bg-white px-3 text-xs font-semibold text-[#32453f] outline-none focus:border-[#a45134]";
 
 const fmt = (iso: string) =>
-  new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
+  new Date(iso).toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "short",
+    timeZone: "UTC",
+  });
 
 type Actions = {
   status: (c: ChapterRow) => void;
@@ -55,11 +61,27 @@ type Actions = {
   remove: (c: ChapterRow) => void;
 };
 
+const PAGE_SIZES = [7, 10, 25, 50];
+
+// 1 … 4 5 6 … 12
+function pageList(current: number, count: number): (number | "…")[] {
+  if (count <= 7) return Array.from({ length: count }, (_, i) => i + 1);
+  const nums = [...new Set([1, count, current - 1, current, current + 1])]
+    .filter((n) => n >= 1 && n <= count)
+    .sort((a, b) => a - b);
+  const out: (number | "…")[] = [];
+  nums.forEach((n, i) => {
+    if (i && n - nums[i - 1] > 1) out.push("…");
+    out.push(n);
+  });
+  return out;
+}
+
 /* ---------- small pieces ---------- */
 
 function NumberBadge({ n }: { n: number }) {
   return (
-    <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-[#eae4d8] font-serif text-sm font-semibold text-[#a45134]">
+    <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-brand/90 font-serif text-sm font-semibold text-accent">
       {n}
     </span>
   );
@@ -71,11 +93,13 @@ function StatusBadge({ status }: { status: ChapterRow["status"] }) {
     <span
       className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10px] font-bold ${
         published
-          ? "border-[#2c6a4a]/30 bg-[#e5f0e9] text-[#2c6a4a]"
-          : "border-[#966226]/30 bg-[#f4ead5] text-[#966226]"
+          ? "border-[#2c6a4a]/30 bg-[#e5f0e9] text-brand"
+          : "border-[#966226]/30 bg-[#f4ead5] text-accent"
       }`}
     >
-      <span className={`size-1.5 rounded-full ${published ? "bg-[#2c6a4a]" : "bg-[#966226]"}`} />
+      <span
+        className={`size-1.5 rounded-full ${published ? "bg-brand" : "bg-accent"}`}
+      />
       {published ? "Published" : "Draft"}
     </span>
   );
@@ -119,31 +143,44 @@ function RowMenu({
               dropUp ? "bottom-11" : "top-11"
             }`}
           >
-            <Link href={`/admin/editor?chapter=${chapter.id}`} className={menuItem}>
-              <FilePenLine size={14} className="text-[#a45134]" /> Write
+            <Link
+              href={`/admin/editor?chapter=${chapter.id}`}
+              className={menuItem}
+            >
+              <FilePenLine size={14} className="text-accent" /> Write
             </Link>
             <button className={menuItem} onClick={run(() => a.status(chapter))}>
               {chapter.status === "published" ? (
-                <EyeOff size={14} className="text-[#a45134]" />
+                <EyeOff size={14} className="text-accent" />
               ) : (
-                <Upload size={14} className="text-[#a45134]" />
+                <Upload size={14} className="text-accent" />
               )}
-              {chapter.status === "published" ? "Unpublish (back to draft)" : "Publish"}
-            </button>
-
-            <div className="my-1 h-px bg-[#d6cfbf]" />
-
-            <button className={menuItem} disabled={isFirst} onClick={run(() => a.move(chapter, "up"))}>
-              <ArrowUp size={14} className="text-[#a45134]" /> Move up
-            </button>
-            <button className={menuItem} disabled={isLast} onClick={run(() => a.move(chapter, "down"))}>
-              <ArrowDown size={14} className="text-[#a45134]" /> Move down
+              {chapter.status === "published"
+                ? "Unpublish (back to draft)"
+                : "Publish"}
             </button>
 
             <div className="my-1 h-px bg-[#d6cfbf]" />
 
             <button
-              className={`${menuItem} text-[#a45134] hover:bg-[#fff5f1]`}
+              className={menuItem}
+              disabled={isFirst}
+              onClick={run(() => a.move(chapter, "up"))}
+            >
+              <ArrowUp size={14} className="text-accent" /> Move up
+            </button>
+            <button
+              className={menuItem}
+              disabled={isLast}
+              onClick={run(() => a.move(chapter, "down"))}
+            >
+              <ArrowDown size={14} className="text-accent" /> Move down
+            </button>
+
+            <div className="my-1 h-px bg-[#d6cfbf]" />
+
+            <button
+              className={`${menuItem} text-accent hover:bg-[#fff5f1]`}
               onClick={run(() => a.remove(chapter))}
             >
               <Trash2 size={14} /> Delete chapter
@@ -172,6 +209,8 @@ export default function ChaptersTable({
   const [query, setQuery] = useState("");
   const [addTo, setAddTo] = useState(bookId ?? books[0]?.id ?? "");
   const [toDelete, setToDelete] = useState<ChapterRow | null>(null);
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(7);
   const [, startTransition] = useTransition();
 
   const run = (fn: () => Promise<unknown>) =>
@@ -181,7 +220,13 @@ export default function ChaptersTable({
 
   const actions: Actions = {
     status: (c) =>
-      run(() => setChapterStatus(c.id, c.book_id, c.status === "published" ? "draft" : "published")),
+      run(() =>
+        setChapterStatus(
+          c.id,
+          c.book_id,
+          c.status === "published" ? "draft" : "published",
+        ),
+      ),
     move: (c, d) => run(() => moveChapter(c.id, c.book_id, d)),
     remove: (c) => setToDelete(c),
   };
@@ -190,27 +235,39 @@ export default function ChaptersTable({
     (c) =>
       (filter === "All" || c.status === filter.toLowerCase()) &&
       (bookFilter === "all" || c.book_id === bookFilter) &&
-      `${c.title} ${c.book_title}`.toLowerCase().includes(query.toLowerCase())
+      `${c.title} ${c.book_title}`.toLowerCase().includes(query.toLowerCase()),
   );
 
-  const isFirst = (c: ChapterRow) => chapters.find((x) => x.book_id === c.book_id)?.id === c.id;
+  const isFirst = (c: ChapterRow) =>
+    chapters.find((x) => x.book_id === c.book_id)?.id === c.id;
   const isLast = (c: ChapterRow) =>
     [...chapters].reverse().find((x) => x.book_id === c.book_id)?.id === c.id;
-  const dropUp = (index: number) => rows.length > 2 && index >= rows.length - 2;
+  const pageCount = Math.max(1, Math.ceil(rows.length / pageSize));
+  const current = Math.min(page, pageCount); // deleting the last row on the last page can't leave you on an empty page
+  const start = (current - 1) * pageSize;
+  const pageRows = rows.slice(start, start + pageSize);
+
+  const dropUp = (index: number) =>
+    pageRows.length > 2 && index >= pageRows.length - 2;
 
   return (
-    <section className={`rounded-2xl border ${line} bg-white shadow-sm`}>
+    <section className={`rounded-2xl border ${line} bg-card shadow-sm`}>
       {/* toolbar */}
-      <div className={`flex flex-wrap items-center gap-3 border-b ${line} p-4 md:px-5`}>
-        <div className="flex max-w-full gap-1 overflow-x-auto rounded-xl bg-[#f4f1ea] p-1">
+      <div
+        className={`flex flex-wrap items-center gap-3 border-b ${line} p-4 md:px-5`}
+      >
+        <div className="flex max-w-full gap-1 overflow-x-auto rounded-xl bg-page p-1">
           {filters.map((f) => (
             <button
               key={f}
-              onClick={() => setFilter(f)}
+              onClick={() => {
+                setFilter(f);
+                setPage(1);
+              }}
               className={`shrink-0 rounded-lg px-3.5 py-1.5 text-xs font-semibold transition ${
                 filter === f
-                  ? "bg-[#274b18] text-[#fdfffe] shadow-sm"
-                  : "text-[#74807a] hover:text-[#183a31]"
+                  ? "bg-brand text-[#fdfffe] shadow-sm"
+                  : "text-brand/50 hover:text-brand"
               }`}
             >
               {f}
@@ -221,7 +278,10 @@ export default function ChaptersTable({
         {showBook && (
           <select
             value={bookFilter}
-            onChange={(e) => setBookFilter(e.target.value)}
+            onChange={(e) => {
+              setBookFilter(e.target.value);
+              setPage(1);
+            }}
             aria-label="Filter by book"
             className={`${selectCls} max-w-48`}
           >
@@ -235,17 +295,26 @@ export default function ChaptersTable({
         )}
 
         <label className="relative ml-auto w-full sm:w-56">
-          <Search size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-white" />
+          <Search
+            size={15}
+            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-white"
+          />
           <input
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            onChange={(e) => {
+              setQuery(e.target.value);
+              setPage(1);
+            }}
             placeholder="Search chapters"
-            className="h-10 w-full rounded-xl border border-[#18382f]/10 bg-[#1d3318] pl-9 pr-3 text-xs text-[#fffefd] outline-none transition placeholder:text-white/60 focus:border-[#a45134]"
+            className="h-10 w-full rounded-xl border border-[#18382f]/10 bg-brand pl-9 pr-3 text-xs text-[#fffefd] outline-none transition placeholder:text-white/60 focus:border-accent"
           />
         </label>
 
         {/* add a chapter (in the all-books view you pick the book first) */}
-        <form action={() => addChapter(addTo)} className="flex items-center gap-2">
+        <form
+          action={() => addChapter(addTo)}
+          className="flex items-center gap-2"
+        >
           {showBook && (
             <select
               value={addTo}
@@ -262,7 +331,7 @@ export default function ChaptersTable({
           )}
           <button
             disabled={!addTo}
-            className="flex h-10 items-center gap-2 rounded-xl bg-[#183a31] px-4 text-xs font-semibold text-white transition hover:bg-[#214a3f] disabled:opacity-40"
+            className="flex h-10 items-center gap-2 rounded-xl bg-brand px-4 text-xs font-semibold text-white transition hover:bg-brand/90 disabled:opacity-40"
           >
             <Plus size={15} /> Add chapter
           </button>
@@ -271,12 +340,14 @@ export default function ChaptersTable({
 
       {/* ===== table (md and up) ===== */}
       <div
-        className={`hidden border-b ${line} bg-[#f1ede4] text-[10px] font-bold uppercase tracking-[0.14em] text-[#6d7872] md:grid ${grid}`}
+        className={`hidden border-b ${line} bg-card text-[10px] font-bold uppercase tracking-[0.14em] text-[#6d7872] md:grid ${grid}`}
       >
         <span className={`${cell} flex justify-center py-3`}>No.</span>
         <span className={`${cell} flex py-3`}>Chapter</span>
         <span className={`${cell} flex py-3`}>Status</span>
-        <span className={`${cell} hidden justify-center py-3 lg:flex`}>Words</span>
+        <span className={`${cell} hidden justify-center py-3 lg:flex`}>
+          Words
+        </span>
         <span className={`${cell} hidden py-3 xl:flex`}>Last edited</span>
         <span className={`${cell} flex justify-end py-3`}>
           <span className="hidden lg:inline">Actions</span>
@@ -284,7 +355,7 @@ export default function ChaptersTable({
         </span>
       </div>
 
-      {rows.map((c, index) => (
+      {pageRows.map((c, index) => (
         <div
           key={c.id}
           className={`hidden border-b ${line} transition hover:bg-[#faf8f3] md:grid ${grid}`}
@@ -293,7 +364,9 @@ export default function ChaptersTable({
             <NumberBadge n={c.position} />
           </div>
           <div className={`${cell} flex min-w-0 flex-col justify-center py-4`}>
-            <p className="truncate font-serif text-[17px] text-[#243b34]">{c.title}</p>
+            <p className="truncate font-serif text-[17px] text-brand">
+              {c.title}
+            </p>
             <p className="mt-0.5 truncate text-[11px] text-[#87908b]">
               {showBook && c.book_title}
               <span className="lg:hidden">
@@ -305,10 +378,14 @@ export default function ChaptersTable({
           <div className={`${cell} flex py-4`}>
             <StatusBadge status={c.status} />
           </div>
-          <div className={`${cell} hidden justify-center py-4 text-sm font-semibold text-[#243b34] lg:flex`}>
+          <div
+            className={`${cell} hidden justify-center py-4 text-sm font-semibold text-brand lg:flex`}
+          >
             {c.words.toLocaleString()}
           </div>
-          <div className={`${cell} hidden py-4 text-xs text-[#74807a] xl:flex`}>{fmt(c.updated_at)}</div>
+          <div className={`${cell} hidden py-4 text-xs text-[#74807a] xl:flex`}>
+            {fmt(c.updated_at)}
+          </div>
           <div className={`${cell} flex justify-end gap-1.5 py-4`}>
             <Link
               href={`/admin/editor?chapter=${c.id}`}
@@ -318,20 +395,26 @@ export default function ChaptersTable({
             >
               <FilePenLine size={15} />
             </Link>
-            <RowMenu chapter={c} dropUp={dropUp(index)} isFirst={isFirst(c)} isLast={isLast(c)} a={actions} />
+            <RowMenu
+              chapter={c}
+              dropUp={dropUp(index)}
+              isFirst={isFirst(c)}
+              isLast={isLast(c)}
+              a={actions}
+            />
           </div>
         </div>
       ))}
 
       {/* ===== cards (phones) ===== */}
       <div className="divide-y divide-[#d6cfbf] md:hidden">
-        {rows.map((c, index) => (
+        {pageRows.map((c, index) => (
           <div key={c.id} className="flex items-start gap-3 p-4">
             <NumberBadge n={c.position} />
             <div className="min-w-0 flex-1">
               <Link
                 href={`/admin/editor?chapter=${c.id}`}
-                className="block truncate font-serif text-[17px] text-[#243b34]"
+                className="block truncate font-serif text-[17px] text-brand"
               >
                 {c.title}
               </Link>
@@ -343,7 +426,13 @@ export default function ChaptersTable({
                 <StatusBadge status={c.status} />
               </div>
             </div>
-            <RowMenu chapter={c} dropUp={dropUp(index)} isFirst={isFirst(c)} isLast={isLast(c)} a={actions} />
+            <RowMenu
+              chapter={c}
+              dropUp={dropUp(index)}
+              isFirst={isFirst(c)}
+              isLast={isLast(c)}
+              a={actions}
+            />
           </div>
         ))}
       </div>
@@ -358,11 +447,93 @@ export default function ChaptersTable({
         </p>
       )}
 
-      {/* footer */}
+      {/* footer: count + pagination */}
       <div
-        className={`rounded-b-2xl bg-[#faf8f3] px-5 py-3 text-[11px] text-[#87908b] ${rows.length ? "" : `border-t ${line}`}`}
+        className={`flex flex-wrap items-center justify-between gap-3 rounded-b-2xl bg-[#faf8f3] px-5 py-3 text-[11px] text-[#87908b] ${
+          rows.length ? "" : `border-t ${line}`
+        }`}
       >
-        Showing {rows.length} of {chapters.length} chapters
+        <p>
+          {rows.length === 0
+            ? "No chapters"
+            : `Showing ${start + 1}–${Math.min(start + pageSize, rows.length)} of ${rows.length}`}
+          {rows.length !== chapters.length &&
+            ` (filtered from ${chapters.length})`}
+        </p>
+
+        <div className="flex items-center gap-4">
+          {chapters.length > PAGE_SIZES[0] && (
+            <label className="flex items-center gap-2">
+              Rows
+              <select
+                value={pageSize}
+                onChange={(e) => {
+                  setPageSize(Number(e.target.value));
+                  setPage(1);
+                }}
+                aria-label="Rows per page"
+                className="h-8 rounded-lg border border-[#d6cfbf] bg-white px-2 text-[11px] font-semibold text-brand/95 outline-none"
+              >
+                {PAGE_SIZES.map((n) => (
+                  <option key={n} value={n}>
+                    {n}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+
+          {pageCount > 1 && (
+            <nav aria-label="Pagination" className="flex items-center gap-1">
+              <button
+                onClick={() => setPage(current - 1)}
+                disabled={current === 1}
+                aria-label="Previous page"
+                className="grid size-8 place-items-center rounded-lg border border-[#d6cfbf] bg-white text-[#69766f] transition hover:bg-[#eae4d8] disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                <ChevronLeft size={15} />
+              </button>
+
+              {/* page numbers: tablets and up */}
+              <div className="hidden items-center gap-1 sm:flex">
+                {pageList(current, pageCount).map((n, i) =>
+                  n === "…" ? (
+                    <span key={`gap-${i}`} className="px-1.5">
+                      …
+                    </span>
+                  ) : (
+                    <button
+                      key={n}
+                      onClick={() => setPage(n)}
+                      aria-current={n === current ? "page" : undefined}
+                      className={`grid h-8 min-w-8 place-items-center rounded-lg px-2 text-[11px] font-semibold transition ${
+                        n === current
+                          ? "bg-brand text-[#fdfffe]"
+                          : "border border-[#d6cfbf] bg-white text-brand hover:bg-[#eae4d8]"
+                      }`}
+                    >
+                      {n}
+                    </button>
+                  ),
+                )}
+              </div>
+
+              {/* phones: just "2 / 5" */}
+              <span className="px-2 font-semibold text-brand sm:hidden">
+                {current} / {pageCount}
+              </span>
+
+              <button
+                onClick={() => setPage(current + 1)}
+                disabled={current === pageCount}
+                aria-label="Next page"
+                className="grid size-8 place-items-center rounded-lg border border-[#d6cfbf] bg-white text-[#69766f] transition hover:bg-[#eae4d8] disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                <ChevronRight size={15} />
+              </button>
+            </nav>
+          )}
+        </div>
       </div>
 
       {/* delete confirmation */}
@@ -375,7 +546,9 @@ export default function ChaptersTable({
             className="w-full max-w-sm rounded-2xl bg-[#fbf9f4] p-6 shadow-2xl"
             onMouseDown={(e) => e.stopPropagation()}
           >
-            <h3 className="font-serif text-xl text-[#183a31]">Delete this chapter?</h3>
+            <h3 className="font-serif text-xl text-[#183a31]">
+              Delete this chapter?
+            </h3>
             <p className="mt-2 text-sm leading-6 text-[#66736d]">
               "{toDelete.title}" will be removed. This can't be undone.
             </p>

@@ -12,38 +12,43 @@ import {
   Sparkles,
 } from "lucide-react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";   
-
+import { useRouter } from "next/navigation";
+import Image from "next/image";
 const page = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
-  const router = useRouter()
+  const router = useRouter();
   const formHandler = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     setError(null);
     setPending(true);
-    const form = e.currentTarget; 
+    const form = e.currentTarget;
     const formData = new FormData(form);
     const result = await login(formData);
     setPending(false);
     if (result?.error) {
       setError(result.error);
-        return;    
+      return;
     }
-    form.reset()
-    router.replace("/admin")
+    form.reset();
+    router.replace("/admin");
   };
   return (
     <div className="grid min-h-screen bg-[#f4efe5] lg:grid-cols-[1.08fr_0.92fr]">
-      <div className="relative hidden overflow-hidden bg-[#183a31] p-12 text-[#f5efe3] lg:flex lg:flex-col lg:justify-between">
+      <div className="relative hidden  overflow-hidden bg-brand p-12 text-[#f5efe3] lg:flex lg:flex-col lg:justify-between">
+        <img
+          src="/Images/loginImage.jpg"
+          alt="mountiains"
+          className="absolute inset-0 h-full w-full object-cover brightness-50 opacity-35"
+        />
         <div className="paper-grain absolute inset-0 opacity-10" />
         <div className="relative">
           <Logo light />
         </div>
         <div className="relative max-w-147.5">
           <div className="mb-8 flex size-12 items-center justify-center rounded-full border border-white/20">
-            <Sparkles size={20} className="text-[#d8ae69]" />
+            <Sparkles size={20} className="text-accent" />
           </div>
           <blockquote className="font-serif text-[clamp(2.8rem,4.5vw,5rem)] leading-[0.98] tracking-[-0.045em]">
             “A word after a word after a word is power.”
@@ -61,19 +66,19 @@ const page = () => {
           </div>
           <Link
             href="/"
-            className="flex items-center gap-2 text-xs font-semibold text-[#52635d] hover:text-[#183a31]"
+            className="flex items-center gap-2 text-xs font-semibold text-brand/80 hover:text-brand"
           >
             <ArrowLeft size={15} /> Back to website
           </Link>
         </div>
         <div className="m-auto w-full max-w-105 py-12">
-          <div className="mb-9 grid size-12 place-items-center rounded-2xl bg-[#e6ddca] text-[#183a31]">
+          <div className="mb-9 grid size-12 place-items-center rounded-2xl bg-[#e6ddca] text-brand">
             <LockKeyhole size={21} />
           </div>
-          <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#a45134]">
+          <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-accent">
             Private author studio
           </p>
-          <h1 className="mt-3 font-serif text-5xl tracking-[-0.04em] text-[#183a31]">
+          <h1 className="mt-3 font-serif text-5xl tracking-[-0.04em] text-brand">
             Welcome back.
           </h1>
           <p className="mt-4 text-sm leading-6 text-[#6e7771]">
@@ -89,14 +94,14 @@ const page = () => {
                 type="email"
                 required
                 placeholder="you@example.com"
-                className="h-13 w-full rounded-xl border border-[#18382f]/25 bg-white/55 px-4 text-sm outline-none transition focus:border-[#a45134] focus:ring-3 focus:ring-[#a45134]/10"
+                className="h-13 w-full rounded-xl border border-[#18382f]/25 bg-white/55 px-4 text-sm outline-none transition focus:border-accent focus:ring-3 focus:ring-[#a45134]/10"
               />
             </label>
             <label className="block">
               <span className="mb-2 block text-xs font-bold text-[#344740]">
                 Password
               </span>
-              <span className="flex h-13 items-center rounded-xl border border-[#18382f]/25 bg-white/55 pr-3 transition focus-within:border-[#a45134] focus-within:ring-3 focus-within:ring-[#a45134]/10">
+              <span className="flex h-13 items-center rounded-xl border border-[#18382f]/25 bg-white/55 pr-3 transition focus-within:border-accent focus-within:ring-3 focus-within:ring-[#a45134]/10">
                 <input
                   name="password"
                   type={showPassword ? "text" : "password"}
@@ -141,7 +146,7 @@ const page = () => {
             <button
               type="submit"
               disabled={pending}
-              className="flex h-13 w-full items-center justify-center gap-2 rounded-xl bg-[#183a31] text-sm font-semibold text-white transition hover:bg-[#234c41] disabled:opacity-60"
+              className="flex h-13 w-full items-center justify-center gap-2 rounded-xl bg-brand text-sm font-semibold text-white transition hover:bg-brand/90 disabled:opacity-60"
             >
               {pending ? (
                 "Signing in..."

@@ -141,7 +141,7 @@ function FormatButtons({ editor }: { editor: Editor }) {
           onMouseDown={(e) => e.preventDefault()}
           onClick={t.run}
           className={`grid h-8  min-w-8 place-items-center rounded-md px-2 text-xs font-semibold transition ${t.className} ${
-            t.active ? "bg-[#183a31] text-white" : "hover:bg-[#eae4d8]"
+            t.active ? "bg-brand text-white" : "hover:bg-[#eae4d8]"
           }`}
         >
           {t.label}
@@ -215,7 +215,7 @@ function EditorContents({
             onClick={leave}
             className={`block w-full rounded-xl p-3 text-left ${c.id === activeId ? "bg-[#eae4d8]" : "hover:bg-[#f1ede4]"}`}
           >
-            <span className="text-[9px] font-bold uppercase tracking-wider text-[#a45134]">
+            <span className="text-[9px] font-bold uppercase tracking-wider text-accent">
               Chapter {i + 1} · {c.status}
             </span>
             <span className="mt-1 block text-xs font-semibold leading-5">
@@ -225,7 +225,7 @@ function EditorContents({
         ))}
       </div>
       <form action={addChapter.bind(null, bookId)} onSubmit={leave}>
-        <button className="mt-4 flex w-full items-center gap-2 rounded-xl border border-dashed border-[#18382f]/15 p-3 text-xs font-semibold text-[#66736d] hover:bg-[#f1ede4]">
+        <button className="mt-4 flex w-full items-center gap-2 rounded-xl border border-dashed border-[#18382f]/15 p-3 text-xs font-semibold text-brand/60 hover:bg-[#f1ede4]">
           <Plus size={15} /> Add chapter
         </button>
       </form>
@@ -249,7 +249,7 @@ function ColorChoice({
       onClick={onClick}
       className={`grid size-9 place-items-center rounded-full border transition ${
         selected
-          ? "border-[#18382f] ring-2 ring-[#18382f]/12 ring-offset-2"
+          ? "borderbrand ring-2 ring-[#18382f]/12 ring-offset-2"
           : "border-[#18382f]/12 hover:scale-105"
       }`}
       aria-label={label}
@@ -527,7 +527,7 @@ export default function ChapterEditor({ book, chapter, chapters }: Props) {
                 return; // stay on the page
               }
 
-              if (window.history.length > 1) router.back();
+              // if (window.history.length > 1) router.back();
               else router.push(`/admin/studio/books/${book.id}`);
             }}
             className="grid size-9 shrink-0 place-items-center rounded-lg border border-[#18382f]/10"
@@ -536,11 +536,11 @@ export default function ChapterEditor({ book, chapter, chapters }: Props) {
             <ArrowLeft size={17} />
           </button>
           <div className="min-w-0">
-            <p className="truncate font-serif text-base text-[#183a31]">
+            <p className="truncate font-serif text-base text-brand">
               {book.title}
             </p>
             <p
-              className={`text-[10px] ${message ? "text-[#a45134]" : "text-[#8c938f]"}`}
+              className={`text-[10px] ${message ? "text-accent" : "text-[#8c938f]"}`}
             >
               {message ||
                 `Chapter ${number} · ${dirty ? "Unsaved changes" : "All changes saved"}`}

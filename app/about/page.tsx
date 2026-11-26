@@ -9,12 +9,12 @@ export const metadata = { title: "About" };
 // ✏️ EDIT THESE: this is the text on the page
 const about = {
   name: "Author name",
-  tagline: "Stories to get lost in, one chapter at a time.",
+  tagline: "A quiet place to read good stories",
   intro:
-    "A few lines about what you write and why. This is the first thing visitors read, so keep it warm and short.",
+    "This site is all about books. It's a place to read stories online, one chapter at a time, and to find something new whenever you're ready for it.",
   bio: [
-    "Write about yourself here: where you write from, what pulls you to these stories, what you hope readers feel.",
-    "A second paragraph if you want one. Mention what's next, or how often new chapters appear.",
+    "A growing library of books and stories, free to read. Every book is split into chapters, and every chapter into pages, so you can read during a short break or settle in for the whole evening.",
+    "Pick a book, open a chapter and start reading.",
   ],
   email: "", // add an address to show a contact button, leave empty to hide it
 };
@@ -37,7 +37,7 @@ async function Stats() {
       {stats.map(([value, label]) => (
         <div key={label}>
           <p className="font-serif text-4xl tracking-[-0.03em] md:text-6xl">{value}</p>
-          <p className="mt-2 text-[10px] font-bold uppercase tracking-[0.2em] text-[#d2a55f]">{label}</p>
+          <p className="mt-2 text-[10px] font-bold uppercase tracking-[0.2em] text-accent">{label}</p>
         </div>
       ))}
     </div>
@@ -72,32 +72,18 @@ export default function AboutPage() {
 
   return (
     <main>
-      {/* intro */}
-      <section className="px-5 pb-16 pt-16 md:px-10 md:pb-24 md:pt-24">
-        <div className="mx-auto max-w-310">
-          <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-[#a45134]">About</p>
-          <h1 className="mt-4 max-w-3xl font-serif text-4xl leading-[1.05] tracking-[-0.035em] text-[#183a31] md:text-7xl">
-            {about.tagline}
-          </h1>
-          <p className="mt-6 max-w-xl text-base leading-8 text-[#66736d]">{about.intro}</p>
-        </div>
-      </section>
+     
+      
 
       {/* the writer */}
-      <section className="px-5 pb-20 md:px-10 md:pb-28">
+      <section className="px-5 pb-20 md:px-10 md:pb-20 mt-20">
         <div className="mx-auto grid max-w-310 items-center gap-12 md:grid-cols-[0.8fr_1.2fr] md:gap-20">
-          <div className="mx-auto w-full max-w-xs">
-            <div className="relative grid aspect-[4/5] place-items-center overflow-hidden rounded-[6px_28px_28px_6px] bg-linear-to-br from-[#1a3c35] to-[#31594e] shadow-[0_30px_70px_-25px_rgba(24,58,49,0.6)]">
-              <div className="absolute -right-12 -top-12 size-52 rounded-full bg-white/10" />
-              <div className="absolute inset-y-0 left-0 w-[7%] bg-linear-to-r from-black/35 to-transparent" />
-              <span className="relative font-serif text-7xl text-[#d2a55f]">{initials}</span>
-            </div>
-          </div>
+          
 
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-[#a45134]">The writer</p>
-            <h2 className="mt-3 font-serif text-3xl tracking-[-0.03em] text-[#183a31] md:text-5xl">{about.name}</h2>
-            <div className="mt-6 space-y-5 text-base leading-8 text-[#4f5f58]">
+            <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-accent">About</p> 
+            <h2 className="mt-3 font-serif uppercase text-3xl tracking-[-0.03em] text-brand md:text-5xl">Realms of fatima</h2>
+            <div className="mt-6 space-y-5 text-base leading-8 text-brand/80">
               {about.bio.map((p) => (
                 <p key={p}>{p}</p>
               ))}
@@ -105,7 +91,7 @@ export default function AboutPage() {
             {about.email && (
               <a
                 href={`mailto:${about.email}`}
-                className="mt-8 inline-block rounded-full border border-[#18382f]/20 px-7 py-3.5 text-sm font-semibold transition hover:bg-[#183a31] hover:text-white"
+                className="mt-8 inline-block rounded-full border border-[#18382f]/20 px-7 py-3.5 text-sm font-semibold transition hover:bg-brand hover:text-white"
               >
                 Get in touch
               </a>
@@ -115,29 +101,27 @@ export default function AboutPage() {
       </section>
 
       {/* numbers from the real library */}
-      <section className="relative overflow-hidden bg-[#17352d] px-5 py-16 text-[#f7f2e8] md:px-10 md:py-24">
+      <section className="relative overflow-hidden bg-brand px-5 py-6 text-[#f7f2e8] md:px-10 md:py-8">
         <div className="paper-grain pointer-events-none absolute inset-0 opacity-[0.08]" />
         <div className="relative">
-          <Suspense fallback={<div className="h-24" />}>
-            <Stats />
-          </Suspense>
+          
         </div>
       </section>
 
       {/* what you'll find */}
       <section className="px-5 py-20 md:px-10 md:py-28">
         <div className="mx-auto max-w-310">
-          <p className="text-center text-[11px] font-bold uppercase tracking-[0.22em] text-[#a45134]">
+          <p className="text-center text-[11px] font-bold uppercase tracking-[0.22em] text-accent">
             What you'll find here
           </p>
           <div className="mt-12 grid gap-6 md:grid-cols-3">
             {features.map(({ icon: Icon, title, text }) => (
               <div key={title} className="rounded-3xl border border-[#18382f]/12 bg-white p-7">
-                <span className="grid size-11 place-items-center rounded-full bg-[#a45134]/10 text-[#a45134]">
+                <span className="grid size-11 place-items-center rounded-full bg-[#a45134]/10 text-accent">
                   <Icon size={19} />
                 </span>
-                <h3 className="mt-5 font-serif text-2xl text-[#183a31]">{title}</h3>
-                <p className="mt-3 text-sm leading-7 text-[#66736d]">{text}</p>
+                <h3 className="mt-5 font-serif text-2xl text-brand">{title}</h3>
+                <p className="mt-3 text-sm leading-7 text-brand/80">{text}</p>
               </div>
             ))}
           </div>
@@ -145,7 +129,7 @@ export default function AboutPage() {
           <div className="mt-16 text-center">
             <Link
               href="/library"
-              className="inline-flex items-center gap-2 rounded-full bg-[#183a31] px-8 py-4 text-sm font-semibold text-white transition hover:bg-[#214a3f]"
+              className="inline-flex items-center gap-2 rounded-full bg-brand px-8 py-4 text-sm font-semibold text-white transition hover:bg-brand/90"
             >
               Start with the library <ArrowRight size={16} />
             </Link>

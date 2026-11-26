@@ -29,8 +29,8 @@ export default function LibraryPage() {
   return (
     <main className="min-h-screen px-5 pb-24 pt-14 md:px-10 md:pt-20">
       <div className="mx-auto max-w-310">
-        <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-[#a45134]">The library</p>
-        <h1 className="mt-4 max-w-2xl font-serif text-4xl tracking-[-0.035em] text-[#183a31] md:text-6xl">
+        <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-accent">The library</p>
+        <h1 className="mt-4 max-w-2xl font-serif text-4xl tracking-[-0.035em] text-brand md:text-6xl">
           Every story, in one place
         </h1>
         <p className="mt-4 max-w-xl text-sm leading-7 text-[#66736d]">

@@ -12,8 +12,8 @@ export default async function LibrarySection() {
   return (
     <section id="library" className="px-5 py-20 md:px-10 md:py-28">
       <div className="mx-auto max-w-310 text-center">
-        <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-[#a45134]">From the library</p>
-        <h2 className="mx-auto mt-4 max-w-xl font-serif text-4xl tracking-[-0.035em] text-[#183a31] md:text-5xl">
+        <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-accent">From the library</p>
+        <h2 className="mx-auto mt-4 max-w-xl font-serif text-4xl tracking-[-0.035em] text-brand md:text-5xl">
           More places to lose yourself
         </h2>
 

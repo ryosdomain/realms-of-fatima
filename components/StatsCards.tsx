@@ -6,11 +6,12 @@ import { createClient } from "@/lib/supabase/server";
 const DB_LIMIT_MB = 500;
 
 const tones = {
-  green: { soft: "bg-[#e5f0e9]", text: "text-[#2c6a4a]", bar: "bg-[#2c6a4a]" },
-  terracotta: { soft: "bg-[#fbe9e1]", text: "text-[#a45134]", bar: "bg-[#a45134]" },
-  amber: { soft: "bg-[#f7ecd4]", text: "text-[#966226]", bar: "bg-[#c98a2b]" },
-  red: { soft: "bg-[#fbe4e1]", text: "text-[#b3261e]", bar: "bg-[#b3261e]" },
+  green: { soft: "bg-[#e5f0e9]/90", text: "text-[#2c6a4a] ", bar: "bg-[#2c6a4a]" },
+  terracotta: { soft: "bg-[#e1c1b5]/60", text: "text-[#a45134] ", bar: "bg-[#a45134]" },
+  amber: { soft: "bg-[#f7ecd4]", text: "text-[#966226] ", bar: "bg-[#c98a2b]" },
+  red: { soft: "bg-[#fbe4e1]", text: "text-[#b3261e] ", bar: "bg-[#b3261e]" },
 } as const;
+
 type Tone = keyof typeof tones;
 
 function Card({
@@ -36,12 +37,13 @@ function Card({
   const width = percent > 0 ? Math.min(100, Math.max(percent, 3)) : 0;
 
   return (
-    <div className="relative overflow-hidden rounded-2xl border border-[#18382f]/12 bg-white p-5 shadow-sm">
-      <div className={`pointer-events-none absolute -right-10 -top-10 size-32 rounded-full opacity-70 ${t.soft}`} />
+    <div className="relative overflow-hidden rounded-2xl border border-[#18382f]/20 bg-white p-5 shadow-sm">
+     <div className={` absolute -right-10 -top-10 size-32 rounded-full ${t.soft}`} />
+
 
       <div className="relative flex items-center justify-between">
         <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#7d8782]">{label}</p>
-        <span className={`grid size-10 place-items-center rounded-xl ${t.soft} ${t.text}`}>
+        <span className={`grid size-10 place-items-center rounded-xl  ${t.text}`}>
           <Icon size={19} />
         </span>
       </div>
@@ -70,12 +72,17 @@ const size = (mb: number) =>
 export async function StatsCards() {
   await connection();
   const supabase = await createClient();
-
-  const count = (table: "books" | "chapters", published?: boolean) => {
-    let q = supabase.from(table).select("*", { count: "exact", head: true });
-    if (published) q = q.eq("status", "published");
-    return q;
-  };
+  const {
+  data: { user },
+} = await supabase.auth.getUser();
+const { data: mine } = await supabase.from("books").select("id").eq("owner_id", user?.id ?? "");
+const ids = (mine ?? []).map((b) => b.id);
+ const count = (table: "books" | "chapters", published?: boolean) => {
+  let q = supabase.from(table).select("*", { count: "exact", head: true });
+  q = table === "books" ? q.eq("owner_id", user?.id ?? "") : q.in("book_id", ids);
+  if (published) q = q.eq("status", "published");
+  return q;
+};
 
   const [books, booksPub, chapters, chaptersPub, usage] = await Promise.all([
     count("books"),
@@ -117,7 +124,7 @@ export async function StatsCards() {
         note={`${pChapters} published · ${nChapters - pChapters} ${nChapters - pChapters === 1 ? "draft" : "drafts"}`}
         percent={nChapters ? (pChapters / nChapters) * 100 : 0}
         barNote={`${nChapters ? Math.round((pChapters / nChapters) * 100) : 0}% published`}
-        tone="terracotta"
+        tone="amber"
       />
       {ready ? (
         <Card
@@ -128,7 +135,7 @@ export async function StatsCards() {
           note={`${size(usedMb).v} ${size(usedMb).u} of ${size(DB_LIMIT_MB).v} ${size(DB_LIMIT_MB).u} used`}
           percent={usedPct}
           barNote={`${Math.round(usedPct)}% of your database is used`}
-          tone={storageTone}
+          tone="red"
         />
       ) : (
         <Card
@@ -138,7 +145,7 @@ export async function StatsCards() {
           note="Run the db_usage SQL to turn this on"
           percent={0}
           barNote="Not set up yet"
-          tone="amber"
+          tone="red"
         />
       )}
     </div>

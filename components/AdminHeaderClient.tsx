@@ -74,7 +74,7 @@ export default function AdminHeaderClient({
               onClick={() => setMenu(!menu)}
               aria-label="Account menu"
               aria-expanded={menu}
-              className="grid size-9 place-items-center rounded-full bg-[#a45134] font-serif text-sm text-white transition hover:ring-4 hover:ring-[#a45134]/20"
+              className="grid size-9 place-items-center rounded-full bg-accent font-serif text-sm text-white transition hover:ring-4 hover:ring-[#a45134]/20"
             >
               {initialsOf(user)}
             </button>
@@ -126,7 +126,7 @@ export default function AdminHeaderClient({
             // tapping a link closes the drawer
             if ((e.target as HTMLElement).closest("a")) setDrawer(false);
           }}
-          className={`fixed inset-y-0 left-0 z-50 flex w-72 max-w-[85vw] flex-col bg-[#17382f] px-4 py-6 text-white shadow-2xl transition-transform duration-300 ${
+          className={`fixed inset-y-0 left-0 z-50 flex w-72 max-w-[85vw] flex-col bg-brand px-4 py-6 text-white shadow-2xl transition-transform duration-300 ${
             drawer ? "translate-x-0" : "-translate-x-full"
           }`}
         >
@@ -153,7 +153,7 @@ export default function AdminHeaderClient({
           >
             <div className="mb-5 flex items-start justify-between">
               <div>
-                <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#a45134]">Account</p>
+                <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-accent">Account</p>
                 <h2 className="mt-1 font-serif text-2xl text-[#183a31]">Your profile</h2>
               </div>
               <button

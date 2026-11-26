@@ -1,6 +1,8 @@
 "use client";
 
 import {
+  ChevronLeft,
+  ChevronRight,
   Copy,
   Eye,
   EyeOff,
@@ -61,7 +63,21 @@ const toUi = (b: DbBook): Book => ({
   to: b.cover_to,
   featured: b.featured,
 });
+const PAGE_SIZES = [7, 10, 25, 50];
 
+// 1 … 4 5 6 … 12
+function pageList(current: number, count: number): (number | "…")[] {
+  if (count <= 7) return Array.from({ length: count }, (_, i) => i + 1);
+  const nums = [...new Set([1, count, current - 1, current, current + 1])]
+    .filter((n) => n >= 1 && n <= count)
+    .sort((a, b) => a - b);
+  const out: (number | "…")[] = [];
+  nums.forEach((n, i) => {
+    if (i && n - nums[i - 1] > 1) out.push("…");
+    out.push(n);
+  });
+  return out;
+}
 const filters = ["All", "Published", "Draft", "Private"];
 
 // one solid color for every line in the table
@@ -109,12 +125,12 @@ function StatusBadge({ status }: { status: Book["status"] }) {
     <span
       className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10px] font-bold ${
         published
-          ? "border-[#2c6a4a]/30 bg-[#e5f0e9] text-[#2c6a4a]"
-          : "border-[#966226]/30 bg-[#f4ead5] text-[#966226]"
+          ? "border-[#2c6a4a]/30 bg-[#e5f0e9] text-brand"
+          : "border-[#966226]/30 bg-[#f4ead5] text-accent"
       }`}
     >
       <span
-        className={`size-1.5 rounded-full ${published ? "bg-[#2c6a4a]" : "bg-[#966226]"}`}
+        className={`size-1.5 rounded-full ${published ? "bg-brand" : "bg-accent"}`}
       />
       {status}
     </span>
@@ -140,7 +156,7 @@ function VisibilityBadge({ visibility }: { visibility: Book["visibility"] }) {
 
 function FeaturedBadge() {
   return (
-    <span className="inline-flex items-center gap-1 rounded-full border border-[#a45134]/30 bg-[#fff5f1] px-2 py-0.5 text-[9px] font-bold text-[#a45134]">
+    <span className="inline-flex items-center gap-1 rounded-full border border-[#a45134]/30 bg-[#fff5f1] px-2 py-0.5 text-[9px] font-bold text-accent">
       <Star size={9} fill="currentColor" /> Featured
     </span>
   );
@@ -186,11 +202,10 @@ function RowMenu({
               className={menuItem}
               onClick={run(() => a.chapters(book.id))}
             >
-              <FilePenLine size={14} className="text-[#a45134]" /> Write
-              chapters
+              <FilePenLine size={14} className="text-accent" /> Write chapters
             </button>
             <button className={menuItem} onClick={run(() => a.edit(book.id))}>
-              <PencilLine size={14} className="text-[#a45134]" /> Edit details
+              <PencilLine size={14} className="text-accent" /> Edit details
             </button>
             <button
               className={`${menuItem} disabled:cursor-not-allowed disabled:opacity-40`}
@@ -198,16 +213,16 @@ function RowMenu({
               title={canView(book) ? undefined : "Publish the book first"}
               onClick={run(() => a.view(book))}
             >
-              <Eye size={14} className="text-[#a45134]" /> View on site
+              <Eye size={14} className="text-accent" /> View on site
             </button>
 
             <div className="my-1 h-px bg-[#d6cfbf]" />
 
             <button className={menuItem} onClick={run(() => a.status(book.id))}>
               {book.status === "Published" ? (
-                <EyeOff size={14} className="text-[#a45134]" />
+                <EyeOff size={14} className="text-accent" />
               ) : (
-                <Upload size={14} className="text-[#a45134]" />
+                <Upload size={14} className="text-accent" />
               )}
               {book.status === "Published"
                 ? "Unpublish (back to draft)"
@@ -218,9 +233,9 @@ function RowMenu({
               onClick={run(() => a.visibility(book.id))}
             >
               {book.visibility === "Private" ? (
-                <Globe size={14} className="text-[#a45134]" />
+                <Globe size={14} className="text-accent" />
               ) : (
-                <Lock size={14} className="text-[#a45134]" />
+                <Lock size={14} className="text-accent" />
               )}
               Make {book.visibility === "Private" ? "public" : "private"}
             </button>
@@ -228,7 +243,7 @@ function RowMenu({
               className={menuItem}
               onClick={run(() => a.featured(book.id))}
             >
-              <Star size={14} className="text-[#a45134]" />
+              <Star size={14} className="text-accent" />
               {book.featured ? "Remove from homepage" : "Feature on homepage"}
             </button>
 
@@ -244,7 +259,7 @@ function RowMenu({
             <div className="my-1 h-px bg-[#d6cfbf]" />
 
             <button
-              className={`${menuItem} text-[#a45134] hover:bg-[#fff5f1]`}
+              className={`${menuItem} text-accent hover:bg-[#fff5f1]`}
               onClick={run(() => a.remove(book))}
             >
               <Trash2 size={14} /> Delete book
@@ -264,6 +279,8 @@ export default function BooksTable({ books }: { books: DbBook[] }) {
   const [query, setQuery] = useState("");
   const [toDelete, setToDelete] = useState<Book | null>(null);
   const [editing, setEditing] = useState<DbBook | null>(null);
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(7);
   const [, startTransition] = useTransition();
 
   const items = books.map(toUi);
@@ -304,7 +321,13 @@ export default function BooksTable({ books }: { books: DbBook[] }) {
       b.title.toLowerCase().includes(query.toLowerCase()),
   );
 
-  const dropUp = (index: number) => rows.length > 2 && index >= rows.length - 2;
+  const pageCount = Math.max(1, Math.ceil(rows.length / pageSize));
+  const current = Math.min(page, pageCount); // deleting the last book on the last page can't leave you on an empty page
+  const start = (current - 1) * pageSize;
+  const pageRows = rows.slice(start, start + pageSize);
+
+  const dropUp = (index: number) =>
+    pageRows.length > 2 && index >= pageRows.length - 2;
 
   return (
     <section className={`rounded-2xl border ${line} bg-white shadow-sm`}>
@@ -316,11 +339,14 @@ export default function BooksTable({ books }: { books: DbBook[] }) {
           {filters.map((f) => (
             <button
               key={f}
-              onClick={() => setFilter(f)}
+              onClick={() => {
+                setFilter(f);
+                setPage(1);
+              }}
               className={`shrink-0 rounded-lg px-3.5 py-1.5 text-xs font-semibold transition ${
                 filter === f
-                  ? "bg-[#274b18] text-[#fdfffe] shadow-sm"
-                  : "text-[#74807a] hover:text-[#183a31]"
+                  ? "bg-brand text-[#fdfffe] shadow-sm"
+                  : "text-brand/50 hover:text-brand"
               }`}
             >
               {f}
@@ -335,9 +361,12 @@ export default function BooksTable({ books }: { books: DbBook[] }) {
           />
           <input
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            onChange={(e) => {
+              setQuery(e.target.value);
+              setPage(1);
+            }}
             placeholder="Search books"
-            className="h-10 w-full rounded-xl border border-[#18382f]/10 bg-[#1d3318] pl-9 pr-3 text-xs text-[#fffefd] outline-none transition placeholder:text-white/60 focus:border-[#a45134]"
+            className="h-10 w-full rounded-xl border border-[#18382f]/10 bg-brand pl-9 pr-3 text-xs text-[#fffefd] outline-none transition placeholder:text-white/60 focus:border-accent"
           />
         </label>
       </div>
@@ -359,7 +388,7 @@ export default function BooksTable({ books }: { books: DbBook[] }) {
         </span>
       </div>
 
-      {rows.map((book, index) => (
+      {pageRows.map((book, index) => (
         <div
           key={book.id}
           className={`hidden border-b ${line} transition hover:bg-[#faf8f3] md:grid ${grid}`}
@@ -375,7 +404,7 @@ export default function BooksTable({ books }: { books: DbBook[] }) {
             <div className="min-w-0">
               <Link
                 href={`/admin/studio/books/${book.id}`}
-                className="block truncate font-serif text-[17px] text-[#243b34] transition hover:text-[#a45134] hover:underline"
+                className="block truncate font-serif text-[17px] text-brand transition hover:text-accent hover:underline"
               >
                 {book.title}
               </Link>
@@ -443,7 +472,7 @@ export default function BooksTable({ books }: { books: DbBook[] }) {
 
       {/* ===== cards (phones) ===== */}
       <div className={`divide-y divide-[#d6cfbf] md:hidden`}>
-        {rows.map((book, index) => (
+        {pageRows.map((book, index) => (
           <div key={book.id} className="flex items-start gap-3 p-4">
             <Link
               href={`/admin/studio/books/${book.id}`}
@@ -456,7 +485,7 @@ export default function BooksTable({ books }: { books: DbBook[] }) {
             <div className="min-w-0 flex-1">
               <Link
                 href={`/admin/studio/books/${book.id}`}
-                className="block truncate font-serif text-[17px] text-[#243b34] transition hover:text-[#a45134] hover:underline"
+                className="block truncate font-serif text-[17px] text-brand transition hover:text-accent hover:underline"
               >
                 {book.title}
               </Link>
@@ -481,11 +510,92 @@ export default function BooksTable({ books }: { books: DbBook[] }) {
         </p>
       )}
 
-      {/* footer */}
+      {/* footer: count + pagination */}
       <div
-        className={`rounded-b-2xl bg-[#faf8f3] px-5 py-3 text-[11px] text-[#87908b] ${rows.length ? "" : `border-t ${line}`}`}
+        className={`flex flex-wrap items-center justify-between gap-3 rounded-b-2xl bg-[#faf8f3] px-5 py-3 text-[11px] text-[#87908b] ${
+          rows.length ? "" : `border-t ${line}`
+        }`}
       >
-        Showing {rows.length} of {items.length} books
+        <p>
+          {rows.length === 0
+            ? "No books"
+            : `Showing ${start + 1}–${Math.min(start + pageSize, rows.length)} of ${rows.length}`}
+          {rows.length !== items.length && ` (filtered from ${items.length})`}
+        </p>
+
+        <div className="flex items-center gap-4">
+          {items.length > PAGE_SIZES[0] && (
+            <label className="flex items-center gap-2">
+              Rows
+              <select
+                value={pageSize}
+                onChange={(e) => {
+                  setPageSize(Number(e.target.value));
+                  setPage(1);
+                }}
+                aria-label="Rows per page"
+                className="h-8 rounded-lg border border-[#d6cfbf] bg-white px-2 text-[11px] font-semibold text-[#32453f] outline-none"
+              >
+                {PAGE_SIZES.map((n) => (
+                  <option key={n} value={n}>
+                    {n}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+
+          {pageCount > 1 && (
+            <nav aria-label="Pagination" className="flex items-center gap-1">
+              <button
+                onClick={() => setPage(current - 1)}
+                disabled={current === 1}
+                aria-label="Previous page"
+                className="grid size-8 place-items-center rounded-lg border border-[#d6cfbf] bg-white text-[#69766f] transition hover:bg-[#eae4d8] disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                <ChevronLeft size={15} />
+              </button>
+
+              {/* page numbers: tablets and up */}
+              <div className="hidden items-center gap-1 sm:flex">
+                {pageList(current, pageCount).map((n, i) =>
+                  n === "…" ? (
+                    <span key={`gap-${i}`} className="px-1.5">
+                      …
+                    </span>
+                  ) : (
+                    <button
+                      key={n}
+                      onClick={() => setPage(n)}
+                      aria-current={n === current ? "page" : undefined}
+                      className={`grid h-8 min-w-8 place-items-center rounded-lg px-2 text-[11px] font-semibold transition ${
+                        n === current
+                          ? "bg-brand text-[#fdfffe]"
+                          : "border border-[#d6cfbf] bg-white text-[#32453f] hover:bg-[#eae4d8]"
+                      }`}
+                    >
+                      {n}
+                    </button>
+                  ),
+                )}
+              </div>
+
+              {/* phones: just "2 / 5" */}
+              <span className="px-2 font-semibold text-[#32453f] sm:hidden">
+                {current} / {pageCount}
+              </span>
+
+              <button
+                onClick={() => setPage(current + 1)}
+                disabled={current === pageCount}
+                aria-label="Next page"
+                className="grid size-8 place-items-center rounded-lg border border-[#d6cfbf] bg-white text-[#69766f] transition hover:bg-[#eae4d8] disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                <ChevronRight size={15} />
+              </button>
+            </nav>
+          )}
+        </div>
       </div>
 
       {/* delete confirmation */}
@@ -517,7 +627,7 @@ export default function BooksTable({ books }: { books: DbBook[] }) {
                   run(() => deleteBook(toDelete.id));
                   setToDelete(null);
                 }}
-                className="h-11 flex-1 rounded-xl bg-[#a45134] text-sm font-semibold text-white"
+                className="h-11 flex-1 rounded-xl bg-accent text-sm font-semibold text-white"
               >
                 Delete
               </button>

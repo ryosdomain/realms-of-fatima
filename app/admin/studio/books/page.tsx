@@ -1,5 +1,5 @@
 import React from "react";
-
+import { redirect } from "next/navigation";
 import {
   ArrowRight,
   FilePenLine,
@@ -14,16 +14,25 @@ import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import BooksTable from "@/components/BooksTable";
 
+
+
+
 // inside page, where the table was:
 
 async function BookList() {
+  
   await connection();
   const supabase = await createClient();
+  const {
+  data: { user },
+} = await supabase.auth.getUser();
+if (!user) redirect("/login");
   const { data } = await supabase
     .from("books")
     .select(
       "id, title, description, genre, status, visibility, featured, cover_from, cover_to, cover_shape, updated_at, chapters(count)",
     )
+    .eq("owner_id", user.id)
     .order("updated_at", { ascending: false });
 
   return <BooksTable books={data ?? []} />;
@@ -87,8 +96,8 @@ const page = () => {
           <BookCreationForm />
         </div>
 
-        <div className="mt-7 grid gap-7 ">
-          <section className=" rounded-2xl border border-[#18382f]/10 bg-white">
+       
+          
             <div className="mt-6">
               <Suspense
                 fallback={
@@ -98,8 +107,8 @@ const page = () => {
                 <BookList />
               </Suspense>
             </div>
-          </section>
-        </div>
+         
+     
       </main>
     </div>
   );
