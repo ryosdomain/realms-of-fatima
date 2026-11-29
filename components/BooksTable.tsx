@@ -335,7 +335,7 @@ export default function BooksTable({ books }: { books: DbBook[] }) {
       <div
         className={`flex flex-wrap items-center gap-3 border-b ${line} p-4 md:px-5`}
       >
-        <div className="flex max-w-full gap-1 overflow-x-auto rounded-xl bg-[#f4f1ea] p-1">
+        <div className="flex max-w-full gap-1 overflow-x-auto rounded-xl bg-card p-1">
           {filters.map((f) => (
             <button
               key={f}
@@ -373,7 +373,7 @@ export default function BooksTable({ books }: { books: DbBook[] }) {
 
       {/* ===== table (md and up) ===== */}
       <div
-        className={`hidden border-b ${line} bg-[#f1ede4] text-[10px] font-bold uppercase tracking-[0.14em] text-[#6d7872] md:grid ${grid}`}
+        className={`hidden border-b ${line} bg-card text-[10px] font-bold uppercase tracking-[0.14em] text-[#6d7872] md:grid ${grid}`}
       >
         <span className={`${cell} flex py-3`}>Book</span>
         <span className={`${cell} hidden justify-center py-3 lg:flex`}>

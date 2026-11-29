@@ -68,7 +68,7 @@ const page = () => {
             href="/"
             className="flex items-center gap-2 text-xs font-semibold text-brand/80 hover:text-brand"
           >
-            <ArrowLeft size={15} /> Back to website
+            <ArrowLeft size={15} /> Back
           </Link>
         </div>
         <div className="m-auto w-full max-w-105 py-12">

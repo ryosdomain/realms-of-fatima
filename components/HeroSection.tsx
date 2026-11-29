@@ -135,7 +135,7 @@ const HeroSection = ({
               </div>
 
               <header className="mx-auto max-w-[670px] pb-10 pt-14 text-center md:pb-14 md:pt-20">
-                <p className="text-[10px] font-bold uppercase tracking-[0.28em] text-[#a45134]">
+                <p className="text-[10px] font-bold uppercase tracking-[0.28em] text-accent">
                   {page.chapter}
                 </p>
                 <h1 className="mt-5 font-serif text-[clamp(2.8rem,7vw,5.25rem)] leading-[0.98] tracking-[-0.045em] text-brand">
@@ -144,7 +144,7 @@ const HeroSection = ({
                 <p className="mx-auto mt-5 max-w-[430px] font-serif text-[14px] italic leading-6 text-[#7b7b73] sm:text-[15px]">
                   {page.kicker}
                 </p>
-                <span className="mx-auto mt-8 block size-1.5 rotate-45 bg-[#a45134]" />
+                <span className="mx-auto mt-8 block size-1.5 rotate-45 bg-accent" />
               </header>
 
               <div className="reader-prose flex-1 mx-auto max-w-[650px]">
@@ -167,7 +167,7 @@ const HeroSection = ({
               </div>
 
               <div className="mx-auto mt-auto flex w-full max-w-[650px] items-center justify-between border-t border-[#2d332f]/16 pt-5 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#888a84]">
-                <span>Arthur</span>
+                <span>Author</span>
                 <span>{currentPage + 1}</span>
                 <span className="hidden sm:block">Realms of Fatima</span>
               </div>
@@ -187,7 +187,7 @@ const HeroSection = ({
                 <button
                   key={index}
                   onClick={() => changePage(index)}
-                  className={`h-1.5 rounded-full transition-all ${index === currentPage ? "w-7 bg-[#d6a75f]" : "w-1.5 bg-white/20 hover:bg-white/45"}`}
+                  className={`h-1.5 rounded-full transition-all ${index === currentPage ? "w-7 bg-accent/80" : "w-1.5 bg-white/20 hover:bg-white/45"}`}
                   aria-label={`Go to page ${index + 1}`}
                 />
               ))}

@@ -37,7 +37,7 @@ function Card({
   const width = percent > 0 ? Math.min(100, Math.max(percent, 3)) : 0;
 
   return (
-    <div className="relative overflow-hidden rounded-2xl border border-[#18382f]/20 bg-white p-5 shadow-sm">
+    <div className="relative overflow-hidden rounded-2xl border border-[#18382f]/20 bg-white p-5 shadow shadow-brand">
      <div className={` absolute -right-10 -top-10 size-32 rounded-full ${t.soft}`} />
 
 
@@ -48,15 +48,15 @@ function Card({
         </span>
       </div>
 
-      <p className="relative mt-4 flex items-baseline gap-1.5 font-serif tracking-[-0.03em] text-[#183a31]">
+      <p className="relative mt-4 flex items-baseline gap-1.5 font-serif tracking-[-0.03em] text-brand]">
         <span className="text-5xl leading-none">{value}</span>
         {unit && <span className="text-lg text-[#78817b]">{unit}</span>}
       </p>
       <p className="relative mt-2 text-xs text-[#78817b]">{note}</p>
 
       <div className="relative mt-5">
-        <div className="h-2 overflow-hidden rounded-full bg-[#18382f]/8">
-          <div className={`h-full rounded-full transition-all duration-700 ${t.bar}`} style={{ width: `${width}%` }} />
+        <div className="h-2 overflow-hidden rounded-full border border-accent/80 bg-[#18382f]/8">
+          <div className={`h-full rounded-full  transition-all duration-700 ${t.bar}`} style={{ width: `${width}%` }} />
         </div>
         <p className="mt-2 text-[10px] font-semibold uppercase tracking-wider text-[#87908b]">{barNote}</p>
       </div>

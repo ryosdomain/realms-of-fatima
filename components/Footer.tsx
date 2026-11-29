@@ -18,8 +18,8 @@ const Footer = () => {
          return null;
        }
   return (
-    <footer className="border-t border-[#18382f]/25 px-5 py-8 md:px-10">
-      <div className="mx-auto flex max-w-310 flex-col items-center justify-between gap-5 sm:flex-row">
+    <footer className="border-t border-[#18382f]/25 px-5 py-6 md:px-10">
+      <div className="mx-auto flex max-w-310 flex-col items-center justify-between gap-2 sm:flex-row">
         <Logo />
         <p className="text-xs text-[#77807a]">
           

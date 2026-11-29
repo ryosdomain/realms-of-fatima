@@ -1,6 +1,7 @@
 import { connection } from "next/server";
 import MordernBookCard from "@/components/MordernBookCard";
 import { getLibrary } from "@/lib/reader";
+import Link from "next/link";
 
 const duration = (minutes: number) =>
   minutes < 60 ? `${minutes} min` : `${Math.floor(minutes / 60)} hr ${minutes % 60} min`;
@@ -20,8 +21,11 @@ export default async function LibrarySection() {
         {library.length === 0 ? (
           <p className="mt-12 text-sm text-[#87908b]">New stories will appear here as soon as they're published.</p>
         ) : (
-          <div className="mt-12 grid gap-x-7 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
-            {library.map((b) => (
+          <div>
+
+          
+          <div className="mt-12 grid gap-x-7 gap-y-12 md:grid-cols-2  lg:grid-cols-4">
+            {library.slice(0, 4).map((b) => (
               <MordernBookCard
                 key={b.id}
                 href={`/?book=${b.id}&chapter=${b.chapters[0].id}#reader`}
@@ -37,6 +41,12 @@ export default async function LibrarySection() {
                 }}
               />
             ))}
+            
+          </div>
+          <div className="mt-20">
+
+          <Link href={'/library'} className="m-auto px-5 py-2 font-normal rounded-full border border-accent hover:bg-brand hover:text-white">Go to Library</Link>
+          </div>
           </div>
         )}
       </div>

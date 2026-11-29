@@ -4,6 +4,27 @@ import SideBar from "@/components/SideBar";
 import { StatsCards, StatsSkeleton } from "@/components/StatsCards";
 import BookCreationForm from "@/components/BookCreationForm";
 import AdminHeader from "@/components/AdminHeader";
+
+import { connection } from "next/server";
+import { createClient } from "@/lib/supabase/server";
+
+async function Welcome() {
+  await connection();
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  const first = String(user?.user_metadata?.name ?? "")
+    .trim()
+    .split(/\s+/)[0];
+
+  return (
+    <p className="text-xs font-semibold text-accent">
+      {first ? `Welcome back, ${first}` : "Welcome back"}
+    </p>
+  );
+}
 import {
   ArrowRight,
   FilePenLine,
@@ -60,17 +81,25 @@ const books = [
 const page = () => {
   return (
     <div className="">
-      <div className="flex min-h-screen bg-[#f4f1ea] text-[#263832]">
+      <div className="flex min-h-screen bg-page text-brand">
         <SideBar />
         <div className="min-w-0 flex-1">
           <AdminHeader />
           <main className="mx-auto max-w-295 p-5 md:p-8">
             <div className="flex mb-4 flex-col justify-between gap-5 sm:flex-row sm:items-end">
               <div>
-                <p className="text-xs font-semibold text-[#a45134]">
-                  Good morning, Aurthor
-                </p>
-                <h2 className="mt-2 font-serif text-4xl tracking-[-0.035em] text-[#183a31]">
+                
+                  <Suspense
+                    fallback={
+                      <p className="text-xs font-semibold text-accent">
+                        Welcome back
+                      </p>
+                    }
+                  >
+                    <Welcome />
+                  </Suspense>
+                
+                <h2 className="mt-2 font-serif text-4xl tracking-[-0.035em] text-brand">
                   Your writing desk
                 </h2>
                 <p className="mt-2 text-sm text-[#74807a]">
@@ -83,8 +112,6 @@ const page = () => {
             <Suspense fallback={<StatsSkeleton />}>
               <StatsCards />
             </Suspense>
-
-            
           </main>
         </div>
       </div>

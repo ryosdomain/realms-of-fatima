@@ -125,7 +125,7 @@ body {
 
   body {
     min-width: 320px;
-    background: #f7f3ea;
+    background:var(--page);
     color: var(--brand-base);
     font-family: "DM Sans", sans-serif;
     -webkit-font-smoothing: antialiased;
@@ -192,6 +192,7 @@ body {
 .book-reveal-half {
   z-index: 1;
   height: calc(50% + 4px);
+  opacity: 50;
   background: var(--brand-base);
   transition: transform var(--reveal-speed) cubic-bezier(0.22, 1, 0.36, 1);
   will-change: transform;
@@ -221,7 +222,7 @@ body {
 
   .modern-book-card:hover .modern-book-frame {
     border-radius: 16px;
-    box-shadow: 0 30px 70px rgba(18, 33, 27, 0.24);
+    box-shadow: 0 10px 30px var(--brand-base);
   }
 
   .modern-book-card:hover .book-reveal-half {
@@ -247,6 +248,7 @@ body {
     height: 58%;
     background: linear-gradient(to top, var(--brand-base), transparent);
     transform: translateY(0);
+    opacity: 50;
   }
 
   .book-reveal-details > .book-reveal-content:first-child {

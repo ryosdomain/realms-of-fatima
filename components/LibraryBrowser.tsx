@@ -162,7 +162,7 @@ export default function LibraryBrowser({ items }: { items: LibraryItem[] }) {
 
       {/* the books */}
       {result.length > 0 ? (
-        <div className="mt-8 grid gap-x-7 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-8 grid gap-x-7 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
           {result.map((b) => (
             <MordernBookCard
               key={b.id}

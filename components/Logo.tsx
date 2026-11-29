@@ -14,7 +14,7 @@ const Logo = ({ light = false }: { light?: boolean }) => {
       >
         <BookOpen size={17} strokeWidth={1.8} />
       </span>
-      <span className="uppercase font-serif text-[16px] tracking-[0.02em]">
+      <span className="uppercase font-serif text-sm md:text-[16px] tracking-[0.02em]">
         Realms of Fatima
       </span>
     </Link>
