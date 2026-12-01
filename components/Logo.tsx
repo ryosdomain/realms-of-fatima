@@ -5,7 +5,7 @@ const Logo = ({ light = false }: { light?: boolean }) => {
   return (
     
     <Link href={"/"}
-      className={`group flex items-center gap-3 ${light ? "text-[#f7f2e8]" : "text-[#18382f]"}`}
+      className={`group flex items-center gap-3 ${light ? "text-[#f7f2e8]" : "text-brand"}`}
       onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
       aria-label="Tale & Ink home"
     >
