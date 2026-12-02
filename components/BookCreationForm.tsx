@@ -35,9 +35,15 @@ const shapes = [
 
 const genres = [
   "Fictional Scenarios",
-  "Literary fiction",
   "Short stories",
+  "Horror",
+  "Novel",
+  "Drama",
+  "Literary fiction",
+  "Science Fiction",
   "Magical realism",
+  "Mystery & Thriller",
+  "Romance",
   "Memoir",
 ];
 
@@ -202,7 +208,7 @@ const BookCreationForm = ({
                 <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-accent">
                   {editing ? "Editing" : "New project"}
                 </p>
-                <h2 className="mt-2 font-serif text-3xl text-[#183a31]">
+                <h2 className="mt-2 font-serif text-3xl text-brand">
                   {editing ? "Edit book" : "Create a book"}
                 </h2>
               </div>

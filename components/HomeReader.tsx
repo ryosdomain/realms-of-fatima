@@ -20,7 +20,7 @@ function Notice({
   link?: boolean;
 }) {
   return (
-    <section className="grid min-h-[60vh] place-items-center bg-[#17352d] px-5 py-24 text-center text-[#f7f2e8]">
+    <section className="grid min-h-[60vh] place-items-center bg-brand px-5 py-24 text-center text-[#f7f2e8]">
       <div className="max-w-md">
         <h2 className="font-serif text-3xl tracking-[-0.03em] md:text-4xl">
           {title}

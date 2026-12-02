@@ -21,7 +21,7 @@ import {
   removeChapter,
   setChapterStatus,
 } from "@/app/admin/editor/actions";
-
+import BusyPill from "@/components/BusyPill";
 export type ChapterRow = {
   id: string;
   book_id: string;
@@ -211,7 +211,7 @@ export default function ChaptersTable({
   const [toDelete, setToDelete] = useState<ChapterRow | null>(null);
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(7);
-  const [, startTransition] = useTransition();
+  const [pending, startTransition] = useTransition();
 
   const run = (fn: () => Promise<unknown>) =>
     startTransition(async () => {
@@ -572,6 +572,7 @@ export default function ChaptersTable({
           </div>
         </div>
       )}
+      <BusyPill active={pending} />
     </section>
   );
 }

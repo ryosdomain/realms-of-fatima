@@ -26,7 +26,7 @@ import {
 } from "@/app/admin/studio/books/actions";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-
+import BusyPill from "@/components/BusyPill";
 type Book = {
   id: string;
   title: string;
@@ -281,7 +281,7 @@ export default function BooksTable({ books }: { books: DbBook[] }) {
   const [editing, setEditing] = useState<DbBook | null>(null);
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(7);
-  const [, startTransition] = useTransition();
+  const [pending, startTransition] = useTransition();
 
   const items = books.map(toUi);
   const find = (id: string) => items.find((b) => b.id === id)!;
@@ -642,6 +642,7 @@ export default function BooksTable({ books }: { books: DbBook[] }) {
           onClose={() => setEditing(null)}
         />
       )}
+      <BusyPill active={pending} />
     </section>
   );
 }

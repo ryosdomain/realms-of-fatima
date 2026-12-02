@@ -192,7 +192,7 @@ export default function ReaderDrawer({
       >
         <OpenIcon size={16} style={{ color: GOLD }} />
         <span className="text-[11px] font-semibold uppercase tracking-[0.25em] [writing-mode:vertical-rl]">
-          Library
+          Chapters
         </span>
       </button>
 

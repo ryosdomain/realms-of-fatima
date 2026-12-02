@@ -66,8 +66,8 @@ const fontWeights = [
 ];
 
 const textColorOptions = [
-  "#32453f",
   "#20262d",
+  "#32453f",
   "#5b4036",
   "#284b63",
   "#FFA500",
