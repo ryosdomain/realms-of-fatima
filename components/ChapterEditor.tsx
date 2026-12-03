@@ -49,12 +49,7 @@ type Props = {
   };
   chapters: ChapterRow[];
 };
-const chapters = [
-  ["01", "The Last Train North", "8 min read"],
-  ["02", "A Light in the Valley", "11 min read"],
-  ["03", "Things We Left Behind", "9 min read"],
-  ["04", "The Shape of Morning", "13 min read"],
-];
+
 
 const fontSizes = [14, 16, 18, 20, 24, 28, 32, 40];
 const fontWeights = [

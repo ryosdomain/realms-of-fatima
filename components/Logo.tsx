@@ -5,12 +5,12 @@ const Logo = ({ light = false }: { light?: boolean }) => {
   return (
     
     <Link href={"/"}
-      className={`group flex items-center gap-3 ${light ? "text-[#f7f2e8]" : "text-brand"}`}
+      className={`group flex items-center gap-3 ${light ? "text-Black" : "text-brand"}`}
       onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
       aria-label="Tale & Ink home"
     >
       <span
-        className={`grid size-9 place-items-center rounded-full border ${light ? "border-white/25 bg-white/10" : "border-[#18382f]/15 bg-[#efe8d9]"}`}
+        className={`grid size-9 place-items-center rounded-full border ${light ? "border-white/25 bg-white/10" : "border-[#18382f]/15 bg-accent/40"}`}
       >
         <BookOpen size={17} strokeWidth={1.8} />
       </span>

@@ -58,7 +58,7 @@ const HeroSection = ({
         <div className="relative mx-auto max-w-295">
           <div className="mb-4 flex flex-col gap-4 rounded-2xl border border-white/10 bg-white/4.5 px-4 py-3 backdrop-blur-sm sm:flex-row sm:items-center sm:justify-between md:mb-6 md:px-5">
             <div className="flex min-w-0 items-center gap-3">
-              <span className="grid size-9 shrink-0 place-items-center rounded-full bg-[#d6a75f]/15 text-[#e2ba7a]">
+              <span className="grid size-9 shrink-0 place-items-center rounded-full bg-[#d6a75f]/15 text-accent">
                 <BookOpen size={17} />
               </span>
               <div className="min-w-0">

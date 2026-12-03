@@ -59,7 +59,7 @@ export async function saveChapter(input: {
       title: input.title.trim() || "Untitled chapter",
       position,
       content: input.content,
-      text_color: hex.test(input.text_color) ? input.text_color : "#32453f",
+      text_color: hex.test(input.text_color) ? input.text_color : "#20262d",
       page_color: hex.test(input.page_color) ? input.page_color : "#fffdf7",
       status: input.status === "published" ? "published" : "draft",
     })
